@@ -79,6 +79,9 @@ dependencies {
     // Sensores del Galaxy Watch (Health Services de Wear OS) y registro al reiniciar
     implementation("androidx.health:health-services-client:1.1.0")
     implementation("androidx.work:work-runtime-ktx:2.9.1")
+    // WorkManager trae una versión vacía de ListenableFuture; Guava trae la real
+    // que usan Health Services y el mosaico.
+    implementation("com.google.guava:guava:33.3.1-android")
 
     // Comunicación con el teléfono
     implementation("com.google.android.gms:play-services-wearable:18.2.0")
