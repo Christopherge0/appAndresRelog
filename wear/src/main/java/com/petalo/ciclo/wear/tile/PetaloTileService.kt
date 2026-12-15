@@ -74,6 +74,7 @@ class PetaloTileService : TileService() {
                     Text.Builder(this, WatchText.headline(this, p))
                         .setTypography(Typography.TYPOGRAPHY_CAPTION1)
                         .setColor(argb(BLUSH))
+                        .setMaxLines(2)
                         .build(),
                 )
                 .build()

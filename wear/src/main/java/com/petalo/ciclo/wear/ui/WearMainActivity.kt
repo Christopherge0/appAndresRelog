@@ -9,6 +9,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,6 +28,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -40,6 +55,7 @@ import com.petalo.ciclo.wear.data.WatchRepository
 import com.petalo.ciclo.wear.data.WatchText
 import com.petalo.ciclo.wear.watchRepository
 import com.petalo.core.model.Catalog
+import com.petalo.core.util.Dates
 import com.petalo.core.sync.WearProtocol.ActionType
 import com.petalo.core.sync.WearProtocol.WatchAction
 import kotlinx.coroutines.launch
@@ -98,19 +114,35 @@ private fun WatchApp(repository: WatchRepository) {
                         Text(
                             stringResource(R.string.no_data),
                             textAlign = TextAlign.Center,
+                            color = WearBlush,
                             modifier = Modifier.padding(16.dp),
                         )
                     }
                     current == WatchScreen.HOME -> {
                         if (prediction != null) {
-                            item { CycleBadge(day = prediction.cycleDay, progress = WatchText.progress(prediction)) }
+                            item { CycleBadge(day = prediction.cycleDay, progress = WatchText.progress(prediction), modifier = Modifier.popIn(0)) }
                             item {
-                                Text(
-                                    WatchText.headline(context, prediction),
-                                    style = MaterialTheme.typography.caption1,
-                                    color = MaterialTheme.colors.onSurfaceVariant,
-                                    textAlign = TextAlign.Center,
-                                )
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier.popIn(1).padding(horizontal = 8.dp),
+                                ) {
+                                    Text(
+                                        WatchText.headline(context, prediction),
+                                        style = MaterialTheme.typography.title3,
+                                        fontWeight = FontWeight.Bold,
+                                        color = WearBlush,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                    // La misma fecha que muestra el teléfono en Inicio y Calendario.
+                                    if (!prediction.inPeriod && prediction.daysLate == 0) {
+                                        Text(
+                                            stringResource(R.string.next_around, Dates.short(prediction.nextStart)),
+                                            style = MaterialTheme.typography.caption1,
+                                            color = WearBubblegum,
+                                            textAlign = TextAlign.Center,
+                                        )
+                                    }
+                                }
                             }
                             val open = prediction.inPeriod && snapshot?.periods?.maxByOrNull { it.start }?.end == null
                             item {
@@ -124,28 +156,28 @@ private fun WatchApp(repository: WatchRepository) {
                             if (snapshot?.pillToday == true) SoftChip("💊 " + stringResource(R.string.pill_done)) {}
                             else PinkChip("💊 " + stringResource(R.string.pill)) { send(ActionType.PILL_TAKEN) }
                         }
-                        item { SoftChip("💖 " + stringResource(R.string.mood)) { screen = WatchScreen.MOOD } }
-                        item { SoftChip("🩹 " + stringResource(R.string.pain)) { screen = WatchScreen.PAIN } }
-                        item { SoftChip("💧 " + stringResource(R.string.flow)) { screen = WatchScreen.FLOW } }
+                        item { SoftChip("💖 " + stringResource(R.string.mood), order = 4) { screen = WatchScreen.MOOD } }
+                        item { SoftChip("🩹 " + stringResource(R.string.pain), order = 5) { screen = WatchScreen.PAIN } }
+                        item { SoftChip("💧 " + stringResource(R.string.flow), order = 6) { screen = WatchScreen.FLOW } }
                     }
                     current == WatchScreen.MOOD -> {
                         item { ListHeader { Text(stringResource(R.string.mood)) } }
-                        Catalog.moods.forEach { mood ->
-                            item { SoftChip("${mood.emoji} ${mood.label}") { send(ActionType.MOOD, mood.id) } }
+                        Catalog.moods.forEachIndexed { i, mood ->
+                            item { SoftChip("${mood.emoji} ${mood.label}", order = i + 1) { send(ActionType.MOOD, mood.id) } }
                         }
                         item { BackChip { screen = WatchScreen.HOME } }
                     }
                     current == WatchScreen.PAIN -> {
                         item { ListHeader { Text(stringResource(R.string.pain)) } }
                         Catalog.painLevels.forEachIndexed { i, label ->
-                            item { SoftChip(label) { send(ActionType.PAIN, i.toString()) } }
+                            item { SoftChip("${PAIN_EMOJI.getOrElse(i) { "" }} $label".trim(), order = i + 1) { send(ActionType.PAIN, i.toString()) } }
                         }
                         item { BackChip { screen = WatchScreen.HOME } }
                     }
                     else -> {
                         item { ListHeader { Text(stringResource(R.string.flow)) } }
                         Catalog.flowLevels.forEachIndexed { i, label ->
-                            item { SoftChip(label) { send(ActionType.FLOW, i.toString()) } }
+                            item { SoftChip("${FLOW_EMOJI.getOrElse(i) { "" }} $label".trim(), order = i + 1) { send(ActionType.FLOW, i.toString()) } }
                         }
                         item { BackChip { screen = WatchScreen.HOME } }
                     }
@@ -155,41 +187,78 @@ private fun WatchApp(repository: WatchRepository) {
     }
 }
 
-@Composable
-private fun CycleBadge(day: Int, progress: Float) {
-    Box(Modifier.size(110.dp), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(
-            progress = progress,
-            modifier = Modifier.fillMaxSize(),
-            indicatorColor = WearPink,
-            trackColor = WearTrack,
-            strokeWidth = 8.dp,
-        )
-        Text(
-            stringResource(R.string.day, day),
-            style = MaterialTheme.typography.title2,
-            color = WearBlush,
-        )
+private val PAIN_EMOJI = listOf("😌", "🙂", "😣", "😖")
+private val FLOW_EMOJI = listOf("🤍", "🩷", "💧", "💧💧", "💧💧💧")
+
+/** Rosa intenso para que el texto blanco se lea bien. */
+private val WearBerry = Color(0xFFC2006E)
+
+/** Entrada con rebote; [order] escalona los elementos. */
+private fun Modifier.popIn(order: Int): Modifier = composed {
+    val p = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        kotlinx.coroutines.delay(order * 60L)
+        p.animateTo(1f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessLow))
+    }
+    graphicsLayer {
+        alpha = p.value.coerceIn(0f, 1f)
+        scaleX = 0.85f + 0.15f * p.value
+        scaleY = 0.85f + 0.15f * p.value
+        translationY = (1f - p.value) * 30f
     }
 }
 
 @Composable
-private fun PinkChip(label: String, onClick: () -> Unit) {
+private fun CycleBadge(day: Int, progress: Float, modifier: Modifier = Modifier) {
+    // El anillo se llena desde cero y el corazón late.
+    var target by remember { mutableStateOf(0f) }
+    LaunchedEffect(progress) { target = progress }
+    val shown by animateFloatAsState(target, tween(1200), label = "anillo")
+    val beat = rememberInfiniteTransition(label = "latido")
+    val scale by beat.animateFloat(1f, 1.18f, infiniteRepeatable(tween(650), RepeatMode.Reverse), label = "escala")
+    Box(modifier.size(116.dp), contentAlignment = Alignment.Center) {
+        CircularProgressIndicator(
+            progress = shown,
+            modifier = Modifier.fillMaxSize(),
+            indicatorColor = WearPink,
+            trackColor = WearTrack,
+            strokeWidth = 9.dp,
+        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("💗", modifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale })
+            Text(
+                stringResource(R.string.day, day),
+                style = MaterialTheme.typography.title2,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PinkChip(label: String, order: Int = 2, onClick: () -> Unit) {
     Chip(
         onClick = onClick,
-        label = { Text(label, maxLines = 2) },
-        colors = ChipDefaults.gradientBackgroundChipColors(startBackgroundColor = WearPink, endBackgroundColor = WearBubblegum),
-        modifier = Modifier.fillMaxWidth(),
+        label = {
+            Text(label, maxLines = 2, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold, color = Color.White)
+        },
+        colors = ChipDefaults.gradientBackgroundChipColors(
+            startBackgroundColor = WearPink,
+            endBackgroundColor = WearBerry,
+            contentColor = Color.White,
+        ),
+        modifier = Modifier.fillMaxWidth().popIn(order),
     )
 }
 
 @Composable
-private fun SoftChip(label: String, onClick: () -> Unit) {
+private fun SoftChip(label: String, order: Int = 3, onClick: () -> Unit) {
     Chip(
         onClick = onClick,
-        label = { Text(label, maxLines = 2) },
-        colors = ChipDefaults.secondaryChipColors(),
-        modifier = Modifier.fillMaxWidth(),
+        label = { Text(label, maxLines = 2, overflow = TextOverflow.Ellipsis, color = WearBlush) },
+        colors = ChipDefaults.chipColors(backgroundColor = WearTrack, contentColor = WearBlush),
+        modifier = Modifier.fillMaxWidth().popIn(order),
     )
 }
 
@@ -197,8 +266,8 @@ private fun SoftChip(label: String, onClick: () -> Unit) {
 private fun BackChip(onClick: () -> Unit) {
     Chip(
         onClick = onClick,
-        label = { Text(stringResource(R.string.back)) },
-        colors = ChipDefaults.childChipColors(),
+        label = { Text("⬅️ " + stringResource(R.string.back), color = WearBubblegum) },
+        colors = ChipDefaults.childChipColors(contentColor = WearBubblegum),
         modifier = Modifier.fillMaxWidth(),
     )
 }
