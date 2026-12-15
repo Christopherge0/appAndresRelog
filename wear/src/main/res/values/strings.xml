@@ -21,4 +21,27 @@
     <string name="saved">¡Guardado! 💖</string>
     <string name="no_phone">Ups, no encontré el teléfono cerca</string>
     <string name="next_around">Cerca del %1$s</string>
+    <!-- Mi cuerpo: sensores del Galaxy Watch -->
+    <string name="body_title">Mi cuerpo</string>
+    <string name="body_checking">Viendo qué sensores tiene tu reloj… ✨</string>
+    <string name="body_none">Este reloj no compartió sensores con Pétalo 💕</string>
+    <string name="body_ask">Para ver tu pulso, pasos y sueño, dame permiso, linda. Todo se queda en tu reloj 💗</string>
+    <string name="body_allow">Dar permiso</string>
+    <string name="body_measure">Medir mi pulso</string>
+    <string name="body_stop">Ya, parar</string>
+    <string name="body_tap_to_measure">Toca abajo para medir 💗</string>
+    <string name="body_measuring">Escuchando tu corazón…</string>
+    <string name="body_wrist">Acomódate el reloj en la muñeca 💕</string>
+    <string name="body_bpm">%1$d lpm</string>
+    <string name="body_last_heart">Último pulso %1$s</string>
+    <string name="body_range">Tu pulso hoy (lpm)</string>
+    <string name="body_steps">Pasos hoy</string>
+    <string name="body_distance">Caminaste hoy</string>
+    <string name="body_calories">Energía de hoy</string>
+    <string name="body_floors">Pisos subidos</string>
+    <string name="body_sleep">Anoche dormiste</string>
+    <string name="body_sleep_value">%1$d h %2$d min</string>
+    <string name="body_collecting">Tu reloj está juntando datos, vuelve en un ratito 🌸</string>
+    <string name="body_all_day">Pulso todo el día</string>
+    <string name="body_note">Lo que tu reloj no tiene no aparece. No es consejo médico.</string>
 </resources>

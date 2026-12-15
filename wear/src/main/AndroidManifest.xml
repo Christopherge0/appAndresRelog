@@ -8,6 +8,15 @@
     <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 
+    <!-- Sensores del reloj: pulso, actividad y sueño. Ella decide si los da. -->
+    <uses-feature android:name="android.hardware.sensor.heartrate" android:required="false" />
+    <uses-permission android:name="android.permission.BODY_SENSORS" />
+    <uses-permission android:name="android.permission.BODY_SENSORS_BACKGROUND" />
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application
         android:name=".PetaloWearApp"
         android:allowBackup="false"
@@ -48,6 +57,21 @@
                     android:scheme="wear" />
             </intent-filter>
         </service>
+
+        <!-- Health Services entrega aquí lo que mide en segundo plano. -->
+        <service
+            android:name=".body.PassiveBodyService"
+            android:exported="true"
+            android:permission="com.google.android.wearable.healthservices.permission.PASSIVE_DATA_BINDING" />
+
+        <!-- Vuelve a activar los sensores después de reiniciar el reloj. -->
+        <receiver
+            android:name=".body.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
         <!-- Mosaico: se desliza desde la esfera. -->
         <service

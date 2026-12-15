@@ -37,6 +37,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import androidx.wear.compose.foundation.lazy.ScalingLazyColumn
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material.Chip
@@ -61,12 +62,18 @@ import com.petalo.core.sync.WearProtocol.WatchAction
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-private enum class WatchScreen { HOME, MOOD, PAIN, FLOW }
+private enum class WatchScreen { HOME, MOOD, PAIN, FLOW, BODY }
 
 class WearMainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val repository = watchRepository
+        // Si ella ya activó los sensores, se asegura de que sigan juntando datos.
+        if (com.petalo.ciclo.wear.body.BodyStore(this).passiveOn) {
+            lifecycleScope.launch {
+                com.petalo.ciclo.wear.body.SensorsManager(this@WearMainActivity).startPassive()
+            }
+        }
         setContent {
             PetaloWearTheme { WatchApp(repository) }
         }
@@ -103,20 +110,26 @@ private fun WatchApp(repository: WatchRepository) {
     ) {
         val prediction = snapshot?.let { repository.predict() }
         val current = screen
-        run {
+        if (current == WatchScreen.BODY) {
+            BodyScreen(listState) { screen = WatchScreen.HOME }
+        } else run {
             ScalingLazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 when {
-                    snapshot == null -> item {
-                        Text(
-                            stringResource(R.string.no_data),
-                            textAlign = TextAlign.Center,
-                            color = WearBlush,
-                            modifier = Modifier.padding(16.dp),
-                        )
+                    snapshot == null -> {
+                        item {
+                            Text(
+                                stringResource(R.string.no_data),
+                                textAlign = TextAlign.Center,
+                                color = WearBlush,
+                                modifier = Modifier.padding(16.dp),
+                            )
+                        }
+                        // Los sensores funcionan aunque el teléfono aún no esté conectado.
+                        item { SoftChip("💓 " + stringResource(R.string.body_title), order = 1) { screen = WatchScreen.BODY } }
                     }
                     current == WatchScreen.HOME -> {
                         if (prediction != null) {
@@ -159,6 +172,7 @@ private fun WatchApp(repository: WatchRepository) {
                         item { SoftChip("💖 " + stringResource(R.string.mood), order = 4) { screen = WatchScreen.MOOD } }
                         item { SoftChip("🩹 " + stringResource(R.string.pain), order = 5) { screen = WatchScreen.PAIN } }
                         item { SoftChip("💧 " + stringResource(R.string.flow), order = 6) { screen = WatchScreen.FLOW } }
+                        item { SoftChip("💓 " + stringResource(R.string.body_title), order = 7) { screen = WatchScreen.BODY } }
                     }
                     current == WatchScreen.MOOD -> {
                         item { ListHeader { Text(stringResource(R.string.mood)) } }
@@ -194,7 +208,7 @@ private val FLOW_EMOJI = listOf("🤍", "🩷", "💧", "💧💧", "💧💧�
 private val WearBerry = Color(0xFFC2006E)
 
 /** Entrada con rebote; [order] escalona los elementos. */
-private fun Modifier.popIn(order: Int): Modifier = composed {
+internal fun Modifier.popIn(order: Int): Modifier = composed {
     val p = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         kotlinx.coroutines.delay(order * 60L)
@@ -237,7 +251,7 @@ private fun CycleBadge(day: Int, progress: Float, modifier: Modifier = Modifier)
 }
 
 @Composable
-private fun PinkChip(label: String, order: Int = 2, onClick: () -> Unit) {
+internal fun PinkChip(label: String, order: Int = 2, onClick: () -> Unit) {
     Chip(
         onClick = onClick,
         label = {
@@ -253,7 +267,7 @@ private fun PinkChip(label: String, order: Int = 2, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SoftChip(label: String, order: Int = 3, onClick: () -> Unit) {
+internal fun SoftChip(label: String, order: Int = 3, onClick: () -> Unit) {
     Chip(
         onClick = onClick,
         label = { Text(label, maxLines = 2, overflow = TextOverflow.Ellipsis, color = WearBlush) },
@@ -263,7 +277,7 @@ private fun SoftChip(label: String, order: Int = 3, onClick: () -> Unit) {
 }
 
 @Composable
-private fun BackChip(onClick: () -> Unit) {
+internal fun BackChip(onClick: () -> Unit) {
     Chip(
         onClick = onClick,
         label = { Text("⬅️ " + stringResource(R.string.back), color = WearBubblegum) },
