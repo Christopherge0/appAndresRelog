@@ -7,6 +7,7 @@ App de Pétalo para Galaxy Watch 4 en adelante (Wear OS 3+). Es la compañera de
 - Pantalla rosa con el día del ciclo y cuánto falta para la regla.
 - Registro rápido desde la muñeca: empezó o terminó la regla, ánimo, dolor, flujo y pastilla.
 - Mosaico **Pétalo: ciclo** y una complicación para la esfera.
+- **Mi cuerpo 💓:** los sensores del reloj (ver abajo). Funciona aunque el teléfono no esté cerca.
 - Lo que se registra en el reloj se guarda en el teléfono. El reloj no tiene internet propio para Pétalo: habla con el teléfono por Google Play services.
 
 ## Paso a paso para instalarla en el reloj de ella (con adb, gratis)
@@ -100,12 +101,29 @@ Con la llave fija ya no hay que desinstalar nada ni se pierden datos:
 - **`INSTALL_FAILED_UPDATE_INCOMPATIBLE`:** el reloj tiene una versión firmada con otra llave. Desinstala Pétalo del reloj (`adb uninstall com.petalo.ciclo`) y vuelve a instalar.
 - **El reloj dice que abras Pétalo en el teléfono:** revisa que la sincronización esté activa y que las dos apps se compilaron **después** de poner los secretos.
 
+## Mi cuerpo: sensores del Galaxy Watch
+
+Usa **Health Services** de Wear OS, que viene en todos los Galaxy Watch con Wear OS (del 4 en adelante). Al abrir **Mi cuerpo** la app le pregunta al reloj qué sensores tiene y **solo muestra lo que ese modelo mide**. Los datos se quedan en el reloj.
+
+| Dato | Galaxy Watch 4 en adelante |
+|---|---|
+| Pulso en vivo (con corazón que late a su ritmo) | Sí |
+| Pulso durante el día, mínimo y máximo de hoy | Sí (necesita el permiso «Pulso todo el día») |
+| Pasos, distancia, energía y pisos de hoy | Sí, si el reloj los ofrece |
+| Cuánto durmió anoche | Si el reloj avisa cuándo se duerme y despierta; si no, no aparece |
+
+Permisos: la primera vez pide **sensores corporales** y **actividad física**. El pulso de todo el día pide un permiso aparte (en el reloj elige «Permitir todo el tiempo»). En Galaxy Watch con Wear OS 6 (como el Watch 8) se piden los permisos nuevos de salud; la app ya los incluye.
+
+**Lo que no se usa y por qué:** la temperatura de la piel (Watch 5 en adelante), el ECG, la composición corporal, la actividad electrodérmica (Watch 8) y el oxígeno en sangre medido a pedido solo se pueden leer con el **Samsung Health Sensor SDK**. Ese kit se baja con cuenta de Samsung y, para repartir una app que lo use, Samsung pide aprobarla como socia. Por eso Pétalo no lo usa. El oxígeno, el sueño completo y el pulso que guarda Samsung Health sí se ven en el teléfono, en la tarjeta **Tu cuerpo** de la app principal (vía Health Connect).
+
 ## Estructura
 
 ```
 core/   Kotlin puro: modelos, predicciones y protocolo del reloj (con pruebas)
-wear/   Reloj: Compose para Wear OS, Tiles y complicaciones
+wear/   Reloj: Compose para Wear OS, Tiles, complicaciones y sensores (body/)
 ```
+
+En `wear/body/`: `SensorsManager` (gestor y fachada de Health Services: capacidades, pulso en vivo, registro en segundo plano), `BodyStore` (repositorio local), `PassiveBodyService` (recibe los datos de fondo) y `BootReceiver` (lo reactiva al reiniciar).
 
 `core` es una copia del mismo módulo de **appAndres**. Si cambias el protocolo del reloj en un repositorio, cópialo también al otro.
 
