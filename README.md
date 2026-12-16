@@ -11,6 +11,10 @@ App de Pétalo para relojes con Wear OS 3 o más nuevo: Galaxy Watch 4 en adelan
 - Otros relojes (Garmin, Fitbit, Xiaomi, Amazfit, Withings, Oura, Whoop, Polar, Coros) no reciben la app, pero si su app oficial comparte datos con **Health Connect**, Pétalo los lee en el teléfono. Apple Watch no es compatible con Android.
 - Lo que se registra en el reloj se guarda en el teléfono. El reloj no tiene internet propio para Pétalo: habla con el teléfono por Google Play services.
 
+## Descarga directa
+
+Última versión: https://github.com/Christopherge0/appAndresRelog/releases/download/apk-ultima/petalo-reloj.apk
+
 ## Paso a paso para instalarla en el reloj de ella (con adb, gratis)
 
 Haz los pasos en este orden. Los pasos 1 a 3 se hacen **una sola vez**.

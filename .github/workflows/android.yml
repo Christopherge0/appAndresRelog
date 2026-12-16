@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -63,3 +63,19 @@ jobs:
         with:
           name: petalo-reloj-apk
           path: wear/build/outputs/apk/debug/*.apk
+
+      - name: Publicar APK para descarga directa
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # Mantiene un release fijo (apk-ultima) con la APK más reciente y un enlace que no cambia.
+          cp "$(ls wear/build/outputs/apk/debug/*.apk | head -n 1)" petalo-reloj.apk
+          notes="Versión del commit ${GITHUB_SHA::7}. Descarga petalo-reloj.apk e instálala."
+          if gh release view apk-ultima >/dev/null 2>&1; then
+            gh release upload apk-ultima petalo-reloj.apk --clobber
+            gh release edit apk-ultima --notes "$notes"
+          else
+            gh release create apk-ultima petalo-reloj.apk --title "Pétalo para el reloj (última versión)" --notes "$notes" --target "$GITHUB_SHA" --latest
+          fi
