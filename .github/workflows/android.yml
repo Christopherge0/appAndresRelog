@@ -72,7 +72,7 @@ jobs:
         run: |
           # Mantiene un release fijo (apk-ultima) con la APK más reciente y un enlace que no cambia.
           cp "$(ls wear/build/outputs/apk/debug/*.apk | head -n 1)" petalo-reloj.apk
-          notes="Versión del commit ${GITHUB_SHA::7}. Descarga petalo-reloj.apk e instálala."
+          notes="Versión 1.0.${GITHUB_RUN_NUMBER} (commit ${GITHUB_SHA::7}). Descarga petalo-reloj.apk e instálala."
           if gh release view apk-ultima >/dev/null 2>&1; then
             gh release upload apk-ultima petalo-reloj.apk --clobber
             gh release edit apk-ultima --notes "$notes"
