@@ -62,7 +62,7 @@ import com.petalo.core.sync.WearProtocol.WatchAction
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-private enum class WatchScreen { HOME, MOOD, PAIN, FLOW, BODY }
+private enum class WatchScreen { HOME, MOOD, PAIN, HEADACHE, FLOW, BODY }
 
 class WearMainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -171,8 +171,9 @@ private fun WatchApp(repository: WatchRepository) {
                         }
                         item { SoftChip("💖 " + stringResource(R.string.mood), order = 4) { screen = WatchScreen.MOOD } }
                         item { SoftChip("🩹 " + stringResource(R.string.pain), order = 5) { screen = WatchScreen.PAIN } }
-                        item { SoftChip("💧 " + stringResource(R.string.flow), order = 6) { screen = WatchScreen.FLOW } }
-                        item { SoftChip("💓 " + stringResource(R.string.body_title), order = 7) { screen = WatchScreen.BODY } }
+                        item { SoftChip("🤕 " + stringResource(R.string.headache), order = 6) { screen = WatchScreen.HEADACHE } }
+                        item { SoftChip("💧 " + stringResource(R.string.flow), order = 7) { screen = WatchScreen.FLOW } }
+                        item { SoftChip("💓 " + stringResource(R.string.body_title), order = 8) { screen = WatchScreen.BODY } }
                     }
                     current == WatchScreen.MOOD -> {
                         item { ListHeader { Text(stringResource(R.string.mood)) } }
@@ -185,6 +186,13 @@ private fun WatchApp(repository: WatchRepository) {
                         item { ListHeader { Text(stringResource(R.string.pain)) } }
                         Catalog.painLevels.forEachIndexed { i, label ->
                             item { SoftChip("${PAIN_EMOJI.getOrElse(i) { "" }} $label".trim(), order = i + 1) { send(ActionType.PAIN, i.toString()) } }
+                        }
+                        item { BackChip { screen = WatchScreen.HOME } }
+                    }
+                    current == WatchScreen.HEADACHE -> {
+                        item { ListHeader { Text(stringResource(R.string.headache)) } }
+                        Catalog.headacheLevels.forEachIndexed { i, label ->
+                            item { SoftChip("${PAIN_EMOJI.getOrElse(i) { "" }} $label".trim(), order = i + 1) { send(ActionType.HEADACHE, i.toString()) } }
                         }
                         item { BackChip { screen = WatchScreen.HOME } }
                     }

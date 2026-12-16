@@ -1,13 +1,14 @@
-# Pétalo para Galaxy Watch 🌸⌚
+# Pétalo para relojes Wear OS 🌸⌚
 
-App de Pétalo para Galaxy Watch 4 en adelante (Wear OS 3+). Es la compañera de la app del teléfono, que está en el repositorio **appAndres**.
+App de Pétalo para relojes con Wear OS 3 o más nuevo: Galaxy Watch 4 en adelante, Pixel Watch y otros Wear OS 3+. Es la compañera de la app del teléfono, que está en el repositorio **appAndres**.
 
 ## Qué hace
 
 - Pantalla rosa con el día del ciclo y cuánto falta para la regla.
-- Registro rápido desde la muñeca: empezó o terminó la regla, ánimo, dolor, flujo y pastilla.
+- Registro rápido desde la muñeca: empezó o terminó la regla, ánimo, dolor, dolor de cabeza, flujo y pastilla.
 - Mosaico **Pétalo: ciclo** y una complicación para la esfera.
 - **Mi cuerpo 💓:** los sensores del reloj (ver abajo). Funciona aunque el teléfono no esté cerca.
+- Otros relojes (Garmin, Fitbit, Xiaomi, Amazfit, Withings, Oura, Whoop, Polar, Coros) no reciben la app, pero si su app oficial comparte datos con **Health Connect**, Pétalo los lee en el teléfono. Apple Watch no es compatible con Android.
 - Lo que se registra en el reloj se guarda en el teléfono. El reloj no tiene internet propio para Pétalo: habla con el teléfono por Google Play services.
 
 ## Paso a paso para instalarla en el reloj de ella (con adb, gratis)
